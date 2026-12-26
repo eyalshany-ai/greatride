@@ -1,0 +1,7 @@
+# greatride – Netlify בונה את נתוני השבילים בענן בכל פרסום, ומפרסם את תיקיית web
+[build]
+  publish = "web"
+  command = "pip install -r data-prep/requirements.txt && python data-prep/build_network.py"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"

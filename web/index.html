@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>greatride</title>
+<meta name="theme-color" content="#1D2921">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="greatride">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-mode="browse">
+<div id="app">
+  <header class="top">
+    <div class="brand" aria-label="greatride">
+      <svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18 C 9 18, 10 4, 17 4 S 26 12, 28 6" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M2 18 C 9 18, 10 4, 17 4" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></svg>
+      <span>greatride</span>
+    </div>
+    <span class="demo" id="pilotChip">פיילוט כרמל וקישון</span>
+  </header>
+
+  <main class="stage" id="stage">
+    <div id="map" aria-label="מפת שבילי אופני שטח"></div>
+    <div class="loading" id="loading">טוען את רשת השבילים…</div>
+
+    <div class="mode-chip" id="modeChip">מצב תכנון: הקישו בכל מקום במפה</div>
+
+    <div class="ctrls">
+      <button class="ctrl" id="zin" aria-label="התקרבות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="ctrl" id="zout" aria-label="התרחקות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+      <button class="ctrl" id="locate" aria-label="מרכז על המיקום שלי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button class="ctrl" id="legendBtn" aria-label="מקרא" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16" stroke-width="1.5"/><path d="M4 12h16" stroke-width="3"/><path d="M4 17h16" stroke-width="5"/></svg></button>
+    </div>
+
+    <div class="legend" id="legend" role="dialog" aria-label="מקרא">
+      <h3>עובי הקו: רכיבות בשנה האחרונה</h3>
+      <div id="legendW"></div>
+      <hr>
+      <h3>רמת קושי</h3>
+      <div id="legendD"></div>
+      <hr>
+      <div class="row"><svg width="44" height="10"><line x1="3" y1="5" x2="41" y2="5" stroke="#7B3FF0" stroke-width="5" stroke-linecap="round"/></svg>המסלול שתכננתם</div>
+      <div class="row"><svg width="44" height="10"><line x1="3" y1="5" x2="41" y2="5" stroke="#888" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg>כביש</div>
+      <hr>
+      <h3>נקודות עניין</h3>
+      <div id="legendP"></div>
+    </div>
+
+    <div class="hud" id="hud" aria-live="polite">
+      <div class="hud-t" id="hudName"></div>
+      <div class="big">
+        <div><div class="v" id="hDist">0.0</div><div class="k">ק״מ</div></div>
+        <div><div class="v" id="hTime">0:00</div><div class="k">זמן רכיבה</div></div>
+        <div><div class="v" id="hSpd">0</div><div class="k">קמ״ש</div></div>
+      </div>
+      <div class="bar" id="hBarWrap"><i id="hBar"></i></div>
+      <div class="hud-b">
+        <button class="btn ghost" id="hPause">השהה</button>
+        <button class="btn primary" id="hEnd">סיום רכיבה</button>
+      </div>
+      <p class="hud-n" id="hNote">השאירו את המסך פתוח במהלך הרכיבה כדי שהמיקום יוקלט.</p>
+    </div>
+
+    <section class="sheet" id="sheet" aria-live="polite"></section>
+    <section class="panel" id="discover" aria-label="גלה מסלולים"></section>
+    <section class="panel" id="mine" aria-label="שלי"></section>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="map" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>מפה</button>
+    <button class="tab" role="tab" data-tab="discover" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke-linejoin="round"/></svg>גלה</button>
+    <button class="tab" role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8 17c6-1 2-9 8-10" stroke-dasharray="2 3"/></svg>תכנון</button>
+    <button class="tab" role="tab" data-tab="ride" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>רכיבה</button>
+    <button class="tab" role="tab" data-tab="mine" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></svg>שלי</button>
+  </nav>
+
+  <div class="onb" id="onb" role="dialog" aria-label="ברוכים הבאים">
+    <svg class="mark" viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18 C 9 18, 10 4, 17 4 S 26 12, 28 6" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/><path d="M2 18 C 9 18, 10 4, 17 4" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></svg>
+    <h1>greatride</h1>
+    <p>מסלולי אופני שטח בכרמל ובקישון. רואים איפה רוכבים הכי הרבה, ובונים מסלול משלכם מהקטעים שאוהבים.</p>
+    <h2>באיזו רמה אתם רוכבים?</h2>
+    <div class="lvl">
+      <button data-lvl="0"><span data-di="0"></span><div><b>מתחילים</b><span>עד 20 ק״מ, בלי ירידות טכניות</span></div></button>
+      <button data-lvl="1"><span data-di="1"></span><div><b>בינוניים</b><span>20–40 ק״מ, סינגלים מתונים</span></div></button>
+      <button data-lvl="2"><span data-di="2"></span><div><b>מתקדמים</b><span>40 ק״מ ומעלה, קטעים טכניים</span></div></button>
+    </div>
+    <p class="note">השבילים מגיעים מ־OpenStreetMap. כדי לשמור רכיבות ומסלולים מתחברים עם כתובת מייל בלשונית שלי.</p>
+  </div>
+</div>
+</body>
+</html>
