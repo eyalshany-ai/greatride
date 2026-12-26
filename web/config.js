@@ -3,7 +3,7 @@
 window.GREATRIDE_CONFIG = {
   SUPABASE_URL: 'https://mnsmqjhvakblcdjxiier.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_6wnFkU_BvA3-0hO4goC4DQ__8ZGjBxp',
-  MAPTILER_KEY: 'YOUR-MAPTILER-KEY',   // אפשר להשאיר ריק: המפה תוצג עם אריחי OpenStreetMap
+  MAPTILER_KEY: 'o8Xyo8Dy9FfRiZTBgkdc',   // אפשר להשאיר ריק: המפה תוצג עם אריחי OpenStreetMap
   CENTER: [35.12, 32.66],              // מרכז המפה בפתיחה [lon, lat]
   ZOOM: 10.3
 };
